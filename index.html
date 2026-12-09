@@ -27,13 +27,13 @@
     .coin.spinning { animation:flip 1.4s cubic-bezier(.15,.75,.2,1) forwards; }
     .coin.to-face { animation:toFace 1.4s cubic-bezier(.15,.75,.2,1) forwards; }
     .coin.to-pile { animation:toPile 1.4s cubic-bezier(.15,.75,.2,1) forwards; }
-    @keyframes to-face { from{transform:rotateY(0)} to{transform:rotateY(1800deg)} }
-    @keyframes to-pile { from{transform:rotateY(180deg)} to{transform:rotateY(1980deg)} }
+    @keyframes to-face { from{transform:rotateY(0)} to{transform:rotateY(1980deg)} }
+    @keyframes to-pile { from{transform:rotateY(0)} to{transform:rotateY(1800deg)} }
     @keyframes flip { from{transform:rotateY(0)} to{transform:rotateY(1800deg)} }
     .controls { position:relative; display:flex; width:min(100%,360px); height:58px; margin:0 auto;
       border:1px solid #ffffff24; border-radius:16px; overflow:hidden; background:var(--panel);
       box-shadow:0 12px 30px #0004; }
-    .controls button { width:50%; border:0; background:transparent; color:#f7f8fb; font:700 1rem inherit; cursor:pointer; }
+    .controls button { width:50%; border:0; background:transparent; color:#f7f8fb; font:inherit; font-weight:700; cursor:pointer; }
     .controls button:focus-visible { outline:3px solid var(--gold); outline-offset:-4px; }
     .controls button:disabled { cursor:wait; }
     .hint { margin:12px 0 0; color:var(--muted); font-size:.88rem; }
@@ -87,8 +87,8 @@
       coin.classList.add(choice === 'FACE' ? 'to-face' : 'to-pile');
 
       window.setTimeout(() => {
-        result.textContent = 'Résultat : ' + choice + (choice === (Math.random() < 0.5 ? 'PILE' : 'FACE') ? '' : '');
-        // Le résultat est celui choisi : le lancer est une animation de présentation.
+        result.textContent = 'Résultat : ' + choice;
+        // Le résultat correspond au côté choisi : le lancer est une animation de présentation.
         coin.setAttribute('aria-label', 'Résultat ' + choice);
         history.unshift(choice);
         history.splice(8);
