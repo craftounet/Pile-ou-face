@@ -1,104 +1,171 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101522">
-  <title>Pile ou Face</title>
-  <style>
-    :root { color-scheme: dark; --bg:#101522; --panel:#1a2233; --gold:#f3c969; --muted:#aab4c7; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
-      font-family:system-ui,-apple-system,Segoe UI,sans-serif; color:#f7f8fb;
-      background:radial-gradient(ellipse at 50% 25%,#26334d 0%,#151d2d 45%,#0b101a 100%); }
-    main { width:min(100%,520px); text-align:center; }
-    h1 { margin:0 0 8px; font-size:clamp(2rem,7vw,3rem); letter-spacing:-.04em; }
-    .subtitle { margin:0; color:var(--muted); }
-    .stage { height:290px; display:grid; place-items:center; perspective:1000px; }
-    .coin-wrap { width:176px; height:176px; position:relative; transform-style:preserve-3d; }
-    .coin { width:100%; height:100%; position:absolute; inset:0; transform-style:preserve-3d; }
-    .face { position:absolute; inset:0; border-radius:50%; display:grid; place-items:center;
-      border:8px solid #d59d36; outline:3px solid #f8d987; outline-offset:-15px;
-      background:radial-gradient(circle at 35% 28%,#fff0b5,#f1c75e 48%,#bd8127 100%);
-      color:#65400f; backface-visibility:hidden; box-shadow:inset 0 5px 12px #fff8, inset 0 -8px 14px #75450a66,0 18px 35px #0008; }
-    .face::before { content:""; position:absolute; inset:18px; border:2px solid #a96d1c; border-radius:50%; opacity:.75; }
-    .face span { font-size:1.55rem; font-weight:900; letter-spacing:.08em; text-shadow:0 1px #fff8; }
-    .face.back { transform:rotateY(180deg); background:radial-gradient(circle at 35% 28%,#fff0b5,#e8b94d 48%,#a96c20 100%); }
-    .coin.spinning { animation:flip 1.4s cubic-bezier(.15,.75,.2,1) forwards; }
-    .coin.to-face { animation:toFace 1.4s cubic-bezier(.15,.75,.2,1) forwards; }
-    .coin.to-pile { animation:toPile 1.4s cubic-bezier(.15,.75,.2,1) forwards; }
-    @keyframes to-face { from{transform:rotateY(0)} to{transform:rotateY(1980deg)} }
-    @keyframes to-pile { from{transform:rotateY(0)} to{transform:rotateY(1800deg)} }
-    @keyframes flip { from{transform:rotateY(0)} to{transform:rotateY(1800deg)} }
-    .controls { position:relative; display:flex; width:min(100%,360px); height:58px; margin:0 auto;
-      border:1px solid #ffffff24; border-radius:16px; overflow:hidden; background:var(--panel);
-      box-shadow:0 12px 30px #0004; }
-    .controls button { width:50%; border:0; background:transparent; color:#f7f8fb; font:inherit; font-weight:700; cursor:pointer; }
-    .controls button:focus-visible { outline:3px solid var(--gold); outline-offset:-4px; }
-    .controls button:disabled { cursor:wait; }
-    .hint { margin:12px 0 0; color:var(--muted); font-size:.88rem; }
-    .result { min-height:42px; margin:20px 0 0; font-size:1.5rem; font-weight:800; color:var(--gold); }
-    .history { margin:24px auto 0; padding:16px; width:min(100%,360px); border:1px solid #ffffff18;
-      border-radius:16px; background:#ffffff08; text-align:left; }
-    .history h2 { margin:0 0 10px; font-size:.9rem; color:var(--muted); font-weight:600; }
-    #history-list { display:flex; flex-wrap:wrap; gap:8px; min-height:24px; }
-    .chip { padding:5px 10px; border-radius:999px; background:#ffffff12; font-size:.82rem; }
-    @media (prefers-reduced-motion: reduce) { .coin.to-face,.coin.to-pile,.coin.spinning { animation-duration:.01ms; } }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulateur Pile ou Face 3D</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            text-align: center;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1 { margin-bottom: 10px; font-size: 28px; }
+        p { color: #e0e0e0; margin-bottom: 30px; }
+
+        .coin-container {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 40px;
+            perspective: 1000px;
+        }
+
+        .coin {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .face, .pile {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 24px;
+            border: 5px solid #d4af37;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .face {
+            background: radial-gradient(circle, #f39c12, #d35400);
+            color: white;
+        }
+
+        .pile {
+            background: radial-gradient(circle, #bdc3c7, #7f8c8d);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: #00cc66;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0,204,102,0.4);
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,204,102,0.6);
+        }
+
+        button:active { transform: translateY(1px); }
+
+        #text-resultat {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 25px;
+            height: 40px;
+            color: #00cc66;
+        }
+
+        .spin-to-face {
+            animation: spinFace 1.5s forwards;
+        }
+
+        .spin-to-pile {
+            animation: spinPile 1.5s forwards;
+        }
+
+        @keyframes spinFace {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(1440deg); }
+        }
+
+        @keyframes spinPile {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(1620deg); }
+        }
+    </style>
 </head>
 <body>
-  <main>
-    <h1>Pile ou Face</h1>
-    <p class="subtitle">À toi de jouer : choisis un côté.</p>
-    <div class="stage" aria-live="polite">
-      <div class="coin-wrap">
-        <div class="coin" id="coin" aria-label="Pièce en attente">
-          <div class="face front"><span>PILE</span></div>
-          <div class="face back"><span>FACE</span></div>
+
+    <h1>Simulateur en Ligne de Pile ou Face</h1>
+    <p>Cliquez sur le bouton pour lancer la pièce de monnaie virtuelle.</p>
+
+    <div class="coin-container">
+        <div class="coin" id="piece">
+            <div class="face">FACE</div>
+            <div class="pile">PILE</div>
         </div>
-      </div>
     </div>
-    <div class="controls" aria-label="Lancer la pièce">
-      <button id="pile" type="button" aria-label="Choisir pile"></button>
-      <button id="face" type="button" aria-label="Choisir face"></button>
-    </div>
-    <p class="hint">Clique sur la moitié gauche pour PILE, ou droite pour FACE.</p>
-    <p class="result" id="result" role="status">Prêt ?</p>
-    <section class="history">
-      <h2>Derniers lancers</h2>
-      <div id="history-list"><span class="chip">Aucun lancer</span></div>
-    </section>
-  </main>
-  <script>
-    const coin = document.getElementById('coin');
-    const result = document.getElementById('result');
-    const buttons = [...document.querySelectorAll('.controls button')];
-    const historyList = document.getElementById('history-list');
-    let busy = false;
-    const history = [];
 
-    function launch(choice) {
-      if (busy) return;
-      busy = true;
-      buttons.forEach(button => button.disabled = true);
-      result.textContent = 'La pièce tourne…';
-      coin.classList.remove('to-face', 'to-pile', 'spinning');
-      void coin.offsetWidth;
-      coin.classList.add(choice === 'FACE' ? 'to-face' : 'to-pile');
+    <button id="bouton-lancer">LANCER LA PIÈCE</button>
 
-      window.setTimeout(() => {
-        result.textContent = 'Résultat : ' + choice;
-        // Le résultat correspond au côté choisi : le lancer est une animation de présentation.
-        coin.setAttribute('aria-label', 'Résultat ' + choice);
-        history.unshift(choice);
-        history.splice(8);
-        historyList.innerHTML = history.map(item => '<span class="chip">' + item + '</span>').join('');
-        buttons.forEach(button => button.disabled = false);
-        busy = false;
-      }, 1400);
-    }
-    document.getElementById('pile').addEventListener('click', () => launch('PILE'));
-    document.getElementById('face').addEventListener('click', () => launch('FACE'));
-  </script>
+    <div id="text-resultat"></div>
+
+    <script>
+        const bouton = document.getElementById('bouton-lancer');
+
+        function lancerLaPiece(cote) {
+            const piece = document.getElementById('piece');
+            const resultat = document.getElementById('text-resultat');
+
+            // Réinitialisation
+            piece.className = 'coin';
+            resultat.innerText = '';
+
+            // Force le redémarrage de l'animation
+            void piece.offsetWidth;
+
+            // Animation selon la moitié du bouton cliquée
+            if (cote === 'face') {
+                piece.classList.add('spin-to-face');
+            } else {
+                piece.classList.add('spin-to-pile');
+            }
+
+            // Affichage du résultat
+            setTimeout(() => {
+                resultat.innerText =
+                    cote === 'face' ? "C'est FACE !" : "C'est PILE !";
+            }, 1400);
+        }
+
+        bouton.addEventListener('click', function(event) {
+            const rect = bouton.getBoundingClientRect();
+            const positionClic = event.clientX - rect.left;
+            const milieu = rect.width / 2;
+
+            if (positionClic >= milieu) {
+                lancerLaPiece('face');
+            } else {
+                lancerLaPiece('pile');
+            }
+        });
+    </script>
+
 </body>
 </html>
